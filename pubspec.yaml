@@ -78,10 +78,12 @@ flutter_launcher_icons:
 msix_config:
   display_name: "Kids Artist Studio"
   publisher_display_name: "MNC Developer"
-  identity_name: "com.mncdev.kidsartiststudio"
+  identity_name: "MNCDeveloper.KidsArtistStudio"
+  publisher: "CN=11996536-975A-4C13-A77D-9C43E3D7FCD5"
   msix_version: 1.0.1.0
   logo_path: "assets/icons/app_logo_new.png"
   capabilities: "internetClient, picturesLibrary"
+  store: true
 
 flutter_native_splash:
   color: "#FFFFFF"
