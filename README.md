@@ -1,4 +1,4 @@
-# Kids Artist Studio v2
+# Kids Artist Studio v2 Desktop
 
 A Creative Learning Platform for children, built with Flutter.
 
