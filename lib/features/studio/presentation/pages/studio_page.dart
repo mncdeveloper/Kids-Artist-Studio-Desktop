@@ -56,7 +56,12 @@ class StudioPage extends ConsumerWidget {
             message: failure.message,
             onRetry: () => ref.read(studioControllerProvider.notifier).load(),
           ),
-        _ => _buildDashboard(context, ref, state, l10n),
+        _ => Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 1000),
+            child: _buildDashboard(context, ref, state, l10n),
+          ),
+        ),
       },
     );
   }
@@ -189,38 +194,78 @@ class _PremiumQuickActions extends StatelessWidget {
           style: KdsTypography.title,
         ),
         const SizedBox(height: KdsSpacing.md),
-        IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Expanded(
-                child: _ActionCard(
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final isDesktop = constraints.maxWidth >= 600;
+
+            if (!isDesktop) {
+              // Maintain original 3-column row for mobile (Requirement 6)
+              return IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Expanded(
+                      child: _ActionCard(
+                        lottieAsset: 'assets/lottiefiles/draw.json',
+                        title: l10n.navDraw,
+                        gradient: KdsGradients.auroraSunset,
+                        onTap: onNewDrawing,
+                      ),
+                    ),
+                    const SizedBox(width: KdsSpacing.md),
+                    Expanded(
+                      child: _ActionCard(
+                        lottieAsset: 'assets/lottiefiles/color.json',
+                        title: l10n.navColoring,
+                        gradient: KdsGradients.auroraPurple,
+                        onTap: onColoring,
+                      ),
+                    ),
+                    const SizedBox(width: KdsSpacing.md),
+                    Expanded(
+                      child: _ActionCard(
+                        lottieAsset: 'assets/lottiefiles/learn.json',
+                        title: l10n.navLearn,
+                        gradient: KdsGradients.auroraOcean,
+                        onTap: onLearn,
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            }
+
+            return GridView(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+                maxCrossAxisExtent: 320,
+                mainAxisSpacing: KdsSpacing.md,
+                crossAxisSpacing: KdsSpacing.md,
+                childAspectRatio: 1.8,
+              ),
+              children: [
+                _ActionCard(
                   lottieAsset: 'assets/lottiefiles/draw.json',
                   title: l10n.navDraw,
                   gradient: KdsGradients.auroraSunset,
                   onTap: onNewDrawing,
                 ),
-              ),
-              const SizedBox(width: KdsSpacing.md),
-              Expanded(
-                child: _ActionCard(
+                _ActionCard(
                   lottieAsset: 'assets/lottiefiles/color.json',
                   title: l10n.navColoring,
                   gradient: KdsGradients.auroraPurple,
                   onTap: onColoring,
                 ),
-              ),
-              const SizedBox(width: KdsSpacing.md),
-              Expanded(
-                child: _ActionCard(
+                _ActionCard(
                   lottieAsset: 'assets/lottiefiles/learn.json',
                   title: l10n.navLearn,
                   gradient: KdsGradients.auroraOcean,
                   onTap: onLearn,
                 ),
-              ),
-            ],
-          ),
+              ],
+            );
+          },
         ),
       ],
     );

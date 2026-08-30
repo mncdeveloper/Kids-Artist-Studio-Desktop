@@ -31,32 +31,37 @@ class GalleryPage extends ConsumerWidget {
 
     return AuroraScaffold(
       bottomPadding: 80,
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: const EdgeInsets.only(bottom: KdsSpacing.md),
-            child: Row(
-              children: [
-                Text(
-                  l10n.galleryTitle,
-                  style: KdsTypography.headline.copyWith(
-                    color: Theme.of(context).colorScheme.onSurface,
-                  ),
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 1000),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(bottom: KdsSpacing.md),
+                child: Row(
+                  children: [
+                    Text(
+                      l10n.galleryTitle,
+                      style: KdsTypography.headline.copyWith(
+                        color: Theme.of(context).colorScheme.onSurface,
+                      ),
+                    ),
+                    const Spacer(),
+                    if (state.items.isNotEmpty)
+                      AuroraBadge(
+                        label: l10n.galleryArtworkCount(state.items.length),
+                        variant: AuroraBadgeVariant.info,
+                      ),
+                  ],
                 ),
-                const Spacer(),
-                if (state.items.isNotEmpty)
-                  AuroraBadge(
-                    label: l10n.galleryArtworkCount(state.items.length),
-                    variant: AuroraBadgeVariant.info,
-                  ),
-              ],
-            ),
+              ),
+              Expanded(
+                child: _buildGalleryContent(context, ref, state, state.items, l10n),
+              ),
+            ],
           ),
-          Expanded(
-            child: _buildGalleryContent(context, ref, state, state.items, l10n),
-          ),
-        ],
+        ),
       ),
     );
   }

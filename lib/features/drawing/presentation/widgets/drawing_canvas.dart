@@ -3,6 +3,9 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
+import 'package:kids_draw_pro/app/localization/generated/app_localizations.dart';
+
+import '../../../../shared/widgets/shared_widgets.dart';
 
 import '../../../../kds/kds.dart';
 import '../../application/state/drawing_state.dart';
@@ -56,6 +59,11 @@ class _DrawingCanvasState extends ConsumerState<DrawingCanvas> {
   }
 
   void _onPointerDown(PointerDownEvent event) {
+    if (event.kind == PointerDeviceKind.mouse && event.buttons == kSecondaryMouseButton) {
+      _showContextMenu(context, event.position);
+      return;
+    }
+
     final state = ref.read(drawingControllerProvider);
     final controller = ref.read(drawingControllerProvider.notifier);
 
@@ -225,6 +233,70 @@ class _DrawingCanvasState extends ConsumerState<DrawingCanvas> {
       _cursorPosition = null;
       _shapeStartPoint = null;
     });
+  }
+
+  void _showContextMenu(BuildContext context, Offset position) {
+    final l10n = AppLocalizations.of(context)!;
+    final controller = ref.read(drawingControllerProvider.notifier);
+    final state = ref.read(drawingControllerProvider);
+
+    showMenu(
+      context: context,
+      position: RelativeRect.fromLTRB(position.dx, position.dy, position.dx, position.dy),
+      items: <PopupMenuEntry>[
+        PopupMenuItem(
+          enabled: state.undoStack.length > 1,
+          onTap: controller.undo,
+          child: Row(
+            children: [
+              const Icon(Icons.undo_rounded, size: 20),
+              const SizedBox(width: 8),
+              Text(l10n.drawActionUndo),
+            ],
+          ),
+        ),
+        PopupMenuItem(
+          enabled: state.redoStack.isNotEmpty,
+          onTap: controller.redo,
+          child: Row(
+            children: [
+              const Icon(Icons.redo_rounded, size: 20),
+              const SizedBox(width: 8),
+              Text(l10n.drawActionRedo),
+            ],
+          ),
+        ),
+        const PopupMenuDivider(),
+        PopupMenuItem(
+          onTap: () => _confirmClear(context, controller, l10n),
+          child: Row(
+            children: [
+              Icon(Icons.delete_outline_rounded, size: 20, color: Theme.of(context).colorScheme.error),
+              const SizedBox(width: 8),
+              Text(l10n.drawActionDelete, style: TextStyle(color: Theme.of(context).colorScheme.error)),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Future<void> _confirmClear(BuildContext context, DrawingController controller, AppLocalizations l10n) async {
+    // We need to wait for the menu to close before showing the dialog
+    await Future.delayed(Duration.zero);
+    if (!mounted) return;
+    
+    await AuroraDialog.show(
+      context,
+      title: l10n.drawClearDialogTitle,
+      message: l10n.drawClearDialogMessage,
+      confirmLabel: l10n.drawClearDialogConfirm,
+      cancelLabel: l10n.commonCancel,
+      onConfirm: () {
+        Navigator.of(context).pop();
+        controller.clearCanvas();
+      },
+    );
   }
 
   @override

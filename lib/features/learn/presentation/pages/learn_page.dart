@@ -29,7 +29,12 @@ class LearnPage extends ConsumerWidget {
                   message: state.error?.message,
                   onRetry: () => ref.read(learnControllerProvider.notifier).loadCategories(),
                 )
-              : _buildContent(context, ref, state.categories, l10n),
+              : Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 1000),
+                    child: _buildContent(context, ref, state.categories, l10n),
+                  ),
+                ),
     );
   }
 
@@ -77,8 +82,8 @@ class LearnPage extends ConsumerWidget {
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
               itemCount: categories.length,
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 2,
+              gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+                maxCrossAxisExtent: 240,
                 mainAxisSpacing: KdsSpacing.md,
                 crossAxisSpacing: KdsSpacing.md,
                 childAspectRatio: 1.1,

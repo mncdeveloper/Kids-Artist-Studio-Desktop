@@ -300,8 +300,9 @@ class _LessonViewerPageState extends ConsumerState<LessonViewerPage> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 // Illustration Card (Feature-08B-2: Animated Demonstration)
-                AspectRatio(
+                ResponsiveImageContainer(
                   aspectRatio: 1.1,
+                  maxWidth: 600,
                   child: AuroraGlassSurface(
                     padding: const EdgeInsets.all(KdsSpacing.md),
                     child: Container(
@@ -390,8 +391,9 @@ class _LessonViewerPageState extends ConsumerState<LessonViewerPage> {
                 const SizedBox(height: KdsSpacing.md),
 
                 // Practice Canvas
-                AspectRatio(
+                ResponsiveImageContainer(
                   aspectRatio: 1.2,
+                  maxWidth: 600,
                   child: Container(
                     decoration: BoxDecoration(
                       color: colorScheme.surface,

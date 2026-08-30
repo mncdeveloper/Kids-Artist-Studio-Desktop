@@ -89,8 +89,8 @@ class _LessonBrowserPageState extends ConsumerState<LessonBrowserPage> {
     return GridView.builder(
       padding: const EdgeInsets.only(bottom: KdsSpacing.xxl),
       itemCount: lessons.length,
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 2,
+      gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+        maxCrossAxisExtent: 280,
         mainAxisSpacing: KdsSpacing.md,
         crossAxisSpacing: KdsSpacing.md,
         childAspectRatio: 0.8,

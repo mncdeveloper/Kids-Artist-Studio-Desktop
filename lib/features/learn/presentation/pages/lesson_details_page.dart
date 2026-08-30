@@ -69,8 +69,9 @@ class LessonDetailsPage extends ConsumerWidget {
           
           const SizedBox(height: KdsSpacing.lg),
 
-          AspectRatio(
+          ResponsiveImageContainer(
             aspectRatio: 1.2,
+            maxWidth: 600,
             child: AuroraGlassSurface(
               padding: const EdgeInsets.all(KdsSpacing.md),
               child: Container(

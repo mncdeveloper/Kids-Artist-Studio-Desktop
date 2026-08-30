@@ -46,6 +46,7 @@ dependencies:
   equatable: ^2.0.5
   path_provider: ^2.1.3
   url_launcher: ^6.3.1
+  file_selector: ^1.0.3
 
   cupertino_icons: ^1.0.8
 
@@ -61,13 +62,26 @@ dev_dependencies:
   hive_generator: ^2.0.1
   flutter_launcher_icons: ^0.13.1
   flutter_native_splash: ^2.4.1
+  msix: ^3.6.4
 
 flutter_launcher_icons:
   android: "ic_launcher"
   ios: true
+  windows:
+    generate: true
+    image_path: "assets/icons/app_logo_new.png"
+    icon_size: 256
   image_path: "assets/icons/app_logo_new.png"
   adaptive_icon_background: "#FFFFFF"
   adaptive_icon_foreground: "assets/icons/app_logo_new.png"
+
+msix_config:
+  display_name: "Kids Artist Studio"
+  publisher_display_name: "MNC Developer"
+  identity_name: "com.mncdev.kidsartiststudio"
+  msix_version: 1.0.1.0
+  logo_path: "assets/icons/app_logo_new.png"
+  capabilities: "internetClient, picturesLibrary"
 
 flutter_native_splash:
   color: "#FFFFFF"

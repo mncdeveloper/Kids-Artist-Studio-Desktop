@@ -62,7 +62,12 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
             message: l10n.settingsErrorMessage,
             onRetry: () => ref.read(settingsControllerProvider.notifier).load(),
           ),
-        _ => _buildSettingsForm(context, state, l10n),
+        _ => Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 800),
+            child: _buildSettingsForm(context, state, l10n),
+          ),
+        ),
       },
     );
   }

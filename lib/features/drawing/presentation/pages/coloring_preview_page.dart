@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../kds/kds.dart';
+import '../../../../shared/widgets/shared_widgets.dart';
 import '../../domain/entities/coloring_page_library.dart';
 import '../widgets/coloring_page_preview.dart';
 
@@ -51,26 +52,25 @@ class ColoringPreviewPage extends StatelessWidget {
               const SizedBox(height: KdsSpacing.lg),
     
               // Large Artwork Preview
-              Padding(
+              ResponsiveImageContainer(
+                aspectRatio: 1,
+                maxWidth: 600,
                 padding: const EdgeInsets.symmetric(horizontal: KdsSpacing.xl),
-                child: AspectRatio(
-                  aspectRatio: 1,
-                  child: GestureDetector(
-                    onTap: () => context.pushNamed(
-                      'coloring_workspace',
-                      pathParameters: {'id': page.id},
-                    ),
-                    child: AuroraGlassSurface(
-                      padding: const EdgeInsets.all(KdsSpacing.md),
-                      child: Container(
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(24),
-                        ),
-                        child: ColoringPagePreview(
-                          definition: page,
-                          strokeWidth: 2.5,
-                        ),
+                child: GestureDetector(
+                  onTap: () => context.pushNamed(
+                    'coloring_workspace',
+                    pathParameters: {'id': page.id},
+                  ),
+                  child: AuroraGlassSurface(
+                    padding: const EdgeInsets.all(KdsSpacing.md),
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(24),
+                      ),
+                      child: ColoringPagePreview(
+                        definition: page,
+                        strokeWidth: 2.5,
                       ),
                     ),
                   ),

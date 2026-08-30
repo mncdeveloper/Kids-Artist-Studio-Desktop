@@ -1,12 +1,14 @@
 import 'dart:io';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gal/gal.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:file_selector/file_selector.dart';
 
 import '../errors/failure.dart';
 
@@ -31,13 +33,36 @@ class ExportService {
     }
   }
 
-  /// Saves the image bytes to the device gallery using the modern Scoped Storage API.
+  /// Saves the image bytes to the device gallery (Android/iOS) or via Save As (Windows).
   Future<void> saveToGallery(Uint8List bytes, {required String name}) async {
     try {
       // Ensure name has the requested .jpg extension
       final nameWithExt = name.endsWith('.jpg') ? name : '$name.jpg';
-      // gal plugin handles platform-specific storage permissions and paths
-      await Gal.putImageBytes(bytes, name: nameWithExt);
+
+      if (!kIsWeb && Platform.isWindows) {
+        // Windows Desktop: Use file picker for "Save As" (Phase 1)
+        const typeGroup = XTypeGroup(
+          label: 'JPEG Image',
+          extensions: <String>['jpg', 'jpeg'],
+        );
+        
+        final path = await getSaveLocation(
+          suggestedName: nameWithExt,
+          acceptedTypeGroups: <XTypeGroup>[typeGroup],
+        );
+
+        if (path == null) {
+          // Operation canceled by user
+          return;
+        }
+
+        final File file = File(path.path);
+        await file.writeAsBytes(bytes);
+      } else {
+        // Android/iOS: Use gal for gallery saving (Unchanged)
+        // gal plugin handles platform-specific storage permissions and paths
+        await Gal.putImageBytes(bytes, name: nameWithExt);
+      }
     } catch (e) {
       throw ExportFailure(message: 'Could not save image: $e');
     }

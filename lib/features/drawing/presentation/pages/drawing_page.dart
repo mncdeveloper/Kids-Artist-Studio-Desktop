@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kids_draw_pro/app/localization/generated/app_localizations.dart';
 
 import '../../../../app/navigation/navigation_controller.dart';
+import '../../../../core/services/export_service.dart';
 import '../../../../kds/kds.dart';
 import '../../../../shared/widgets/shared_widgets.dart';
 import '../../application/state/drawing_state.dart';
@@ -114,78 +116,133 @@ class _DrawingPageState extends ConsumerState<DrawingPage> {
         if (didPop) return;
         await _performExitFlow();
       },
-      child: AuroraScaffold(
-        padding: EdgeInsets.zero,
-        body: Stack(
-          children: [
-            // The Drawing Area (Takes full screen behind UI)
-            Positioned.fill(
-              child: Container(
-                color: Theme.of(context).colorScheme.surface,
-                child: RepaintBoundary(
-                  key: _canvasKey,
-                  child: const DrawingCanvas(),
-                ),
-              ),
-            ),
-
-            // Main UI Overlay
-            Positioned.fill(
-              child: Column(
+      child: Shortcuts(
+        shortcuts: <ShortcutActivator, Intent>{
+          const SingleActivator(LogicalKeyboardKey.keyZ, control: true): const UndoIntent(),
+          const SingleActivator(LogicalKeyboardKey.keyY, control: true): const RedoIntent(),
+          const SingleActivator(LogicalKeyboardKey.keyZ, control: true, shift: true): const RedoIntent(),
+          const SingleActivator(LogicalKeyboardKey.keyS, control: true): const SaveIntent(),
+          const SingleActivator(LogicalKeyboardKey.escape): const CancelIntent(),
+        },
+        child: Actions(
+          actions: <Type, Action<Intent>>{
+            UndoIntent: CallbackAction<UndoIntent>(onInvoke: (_) => ref.read(drawingControllerProvider.notifier).undo()),
+            RedoIntent: CallbackAction<RedoIntent>(onInvoke: (_) => ref.read(drawingControllerProvider.notifier).redo()),
+            SaveIntent: CallbackAction<SaveIntent>(onInvoke: (_) => _handleShortcutSave(ref)),
+            CancelIntent: CallbackAction<CancelIntent>(onInvoke: (_) => _performExitFlow()),
+          },
+          child: Focus(
+            autofocus: true,
+            child: AuroraScaffold(
+              padding: EdgeInsets.zero,
+              body: Stack(
                 children: [
-                  // Top Header (AppBar style)
-                  Container(
-                    width: double.infinity,
-                    color: Theme.of(context).colorScheme.surface.withValues(alpha: 0.9),
-                    padding: const EdgeInsets.symmetric(horizontal: KdsSpacing.md, vertical: KdsSpacing.sm),
-                    child: SafeArea(
-                      bottom: false,
-                      child: _PremiumHeader(
-                        canvasKey: _canvasKey,
-                        onExit: _performExitFlow,
+                  // The Drawing Area (Takes full screen behind UI)
+                  Positioned.fill(
+                    child: Container(
+                      color: Theme.of(context).colorScheme.surface,
+                      child: RepaintBoundary(
+                        key: _canvasKey,
+                        child: const DrawingCanvas(),
                       ),
                     ),
                   ),
 
-                  const Spacer(),
-
-                  // Error Overlay
-                  if (state.hasError)
-                    Expanded(
-                      child: Container(
-                        color: Theme.of(context).colorScheme.surface.withValues(alpha: 0.9),
-                        child: AppErrorView(
-                          title: l10n.galleryErrorTitle,
-                          message: state.error?.message,
-                          onRetry: _initializeDrawing,
+                  // Main UI Overlay
+                  Positioned.fill(
+                    child: Column(
+                      children: [
+                        // Top Header (AppBar style)
+                        Container(
+                          width: double.infinity,
+                          color: Theme.of(context).colorScheme.surface.withValues(alpha: 0.9),
+                          padding: const EdgeInsets.symmetric(horizontal: KdsSpacing.md, vertical: KdsSpacing.sm),
+                          child: SafeArea(
+                            bottom: false,
+                            child: _PremiumHeader(
+                              canvasKey: _canvasKey,
+                              onExit: _performExitFlow,
+                            ),
+                          ),
                         ),
-                      ),
-                    ),
 
-                  // Initial Loading Overlay
-                  if (state.isLoading && state.canvas == null)
-                    Expanded(
-                      child: AppLoadingView(label: l10n.drawStatusSaving), 
-                    ),
+                        const Spacer(),
 
-                  // Bottom UI (Toolbar + Context Panel) - Floating
-                  const Padding(
-                    padding: EdgeInsets.only(
-                      left: KdsSpacing.md,
-                      right: KdsSpacing.md,
-                      bottom: KdsSpacing.lg, // Reduced padding as bottom nav is hidden
+                        // Error Overlay
+                        if (state.hasError)
+                          Expanded(
+                            child: Container(
+                              color: Theme.of(context).colorScheme.surface.withValues(alpha: 0.9),
+                              child: AppErrorView(
+                                title: l10n.galleryErrorTitle,
+                                message: state.error?.message,
+                                onRetry: _initializeDrawing,
+                              ),
+                            ),
+                          ),
+
+                        // Initial Loading Overlay
+                        if (state.isLoading && state.canvas == null)
+                          Expanded(
+                            child: AppLoadingView(label: l10n.drawStatusSaving), 
+                          ),
+
+                        // Bottom UI (Toolbar + Context Panel) - Floating
+                        Padding(
+                          padding: const EdgeInsets.only(
+                            left: KdsSpacing.md,
+                            right: KdsSpacing.md,
+                            bottom: KdsSpacing.lg, // Reduced padding as bottom nav is hidden
+                          ),
+                          child: Center(
+                            child: ConstrainedBox(
+                              constraints: const BoxConstraints(maxWidth: 800),
+                              child: const DrawingToolbar(),
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
-                    child: DrawingToolbar(),
                   ),
                 ],
               ),
             ),
-          ],
+          ),
         ),
       ),
     );
   }
+
+  Future<void> _handleShortcutSave(WidgetRef ref) async {
+    final state = ref.read(drawingControllerProvider);
+    final controller = ref.read(drawingControllerProvider.notifier);
+    final exportService = ref.read(exportServiceProvider);
+
+    if (state.isSaving || state.canvas == null) return;
+
+    // Trigger existing save logic from Phase 1
+    final bytes = await exportService.capturePng(_canvasKey);
+    if (bytes != null) {
+      final filename = exportService.generateFilename();
+      try {
+        await exportService.saveToGallery(bytes, name: filename);
+      } catch (e) {
+        if (mounted) {
+          AuroraSnackBar.show(
+            context,
+            message: AppLocalizations.of(context)!.exportError,
+            variant: AuroraSnackBarVariant.error,
+          );
+        }
+      }
+    }
+  }
 }
+
+class UndoIntent extends Intent { const UndoIntent(); }
+class RedoIntent extends Intent { const RedoIntent(); }
+class SaveIntent extends Intent { const SaveIntent(); }
+class CancelIntent extends Intent { const CancelIntent(); }
 
 class _PremiumHeader extends ConsumerWidget {
   const _PremiumHeader({
@@ -209,6 +266,9 @@ class _PremiumHeader extends ConsumerWidget {
           icon: Icon(Icons.close_rounded, color: theme.colorScheme.onSurface),
           onPressed: onExit,
           tooltip: l10n.exitAction,
+          iconSize: 28,
+          padding: const EdgeInsets.all(12),
+          constraints: const BoxConstraints(minWidth: 56, minHeight: 56),
         ),
         const SizedBox(width: KdsSpacing.xs),
         Expanded(

@@ -1,3 +1,5 @@
+import 'dart:io' show Platform;
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -123,7 +125,20 @@ class RateUsDialog extends ConsumerWidget {
     if (await ParentalGate.show(context)) {
       if (context.mounted) {
         Navigator.of(context).pop();
-        await notifier.requestReview();
+        
+        if (!kIsWeb && Platform.isWindows) {
+          // Windows: Native review prompt not supported on desktop by the plugin.
+          // Direct to placeholder for Microsoft Store (Phase 1).
+          // TODO: Replace with official Microsoft Store URL when available.
+          final uri = Uri.parse('https://www.mncdeveloper.site/kids-artist-studio');
+          try {
+            await launchUrl(uri, mode: LaunchMode.externalApplication);
+          } catch (_) {
+            // Silently fail if launcher fails, consistent with existing behavior
+          }
+        } else {
+          await notifier.requestReview();
+        }
       }
     }
   }
@@ -144,8 +159,13 @@ class _SimilarAppCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final colorScheme = Theme.of(context).colorScheme;
 
+    // Platform-aware URL for similar apps
+    final effectiveUrl = (!kIsWeb && Platform.isWindows)
+        ? 'https://www.mncdeveloper.site/apps' // Placeholder for Windows
+        : url;
+
     return InkWell(
-      onTap: () => _handleAppTap(context),
+      onTap: () => _handleAppTap(context, effectiveUrl),
       borderRadius: KdsRadius.mdRadius,
       child: AuroraGlassSurface(
         padding: const EdgeInsets.all(KdsSpacing.sm),
@@ -178,10 +198,10 @@ class _SimilarAppCard extends ConsumerWidget {
     );
   }
 
-  Future<void> _handleAppTap(BuildContext context) async {
+  Future<void> _handleAppTap(BuildContext context, String effectiveUrl) async {
     final l10n = AppLocalizations.of(context)!;
     if (await ParentalGate.show(context)) {
-      final uri = Uri.parse(url);
+      final uri = Uri.parse(effectiveUrl);
       try {
         final launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
         if (!launched && context.mounted) {

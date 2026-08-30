@@ -376,41 +376,44 @@ class _ToolbarButton extends StatelessWidget {
         ? colorScheme.primary 
         : (isEnabled ? (iconColor ?? colorScheme.onSurface.withValues(alpha: 0.7)) : colorScheme.onSurface.withValues(alpha: 0.3));
 
-    return InkWell(
-      onTap: isEnabled ? onTap : null,
-      borderRadius: KdsRadius.mdRadius,
-      child: AnimatedScale(
-        duration: KdsDurations.premium,
-        scale: isActive ? 1.08 : 1.0,
-        curve: Curves.elasticOut,
-        child: SizedBox(
-          width: 48,
-          height: 48,
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              AnimatedContainer(
-                duration: KdsDurations.premium,
-                padding: const EdgeInsets.all(6),
-                decoration: BoxDecoration(
-                  color: isActive ? colorScheme.primary.withValues(alpha: 0.1) : Colors.transparent,
-                  shape: BoxShape.circle,
+    return Tooltip(
+      message: label,
+      child: InkWell(
+        onTap: isEnabled ? onTap : null,
+        borderRadius: KdsRadius.mdRadius,
+        child: AnimatedScale(
+          duration: KdsDurations.premium,
+          scale: isActive ? 1.08 : 1.0,
+          curve: Curves.elasticOut,
+          child: SizedBox(
+            width: 48,
+            height: 48,
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                AnimatedContainer(
+                  duration: KdsDurations.premium,
+                  padding: const EdgeInsets.all(6),
+                  decoration: BoxDecoration(
+                    color: isActive ? colorScheme.primary.withValues(alpha: 0.1) : Colors.transparent,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(icon, color: color, size: 20),
                 ),
-                child: Icon(icon, color: color, size: 20),
-              ),
-              const SizedBox(height: 2),
-              Text(
-                label,
-                style: KdsTypography.caption.copyWith(
-                  color: color,
-                  fontWeight: isActive ? FontWeight.bold : FontWeight.w500,
-                  fontSize: 9,
-                  letterSpacing: 0.1,
+                const SizedBox(height: 2),
+                Text(
+                  label,
+                  style: KdsTypography.caption.copyWith(
+                    color: color,
+                    fontWeight: isActive ? FontWeight.bold : FontWeight.w500,
+                    fontSize: 9,
+                    letterSpacing: 0.1,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.clip,
                 ),
-                maxLines: 1,
-                overflow: TextOverflow.clip,
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
