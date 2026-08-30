@@ -1,0 +1,15 @@
+# Architecture Lock
+
+The following items are frozen and must not be modified without approval:
+
+- Folder Structure
+- Aurora Design System
+- Riverpod
+- GoRouter
+- Hive
+- Feature Module Names
+- Navigation Structure
+
+Implementation may continue.
+
+Architecture redesign is prohibited.

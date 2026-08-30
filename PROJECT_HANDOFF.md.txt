@@ -1,0 +1,314 @@
+# Kids Artist Studio
+Version: Architecture Handoff v1.0
+Project Type: Flutter Mobile Application
+Status: Architecture Phase In Progress
+
+---
+
+## Project Overview
+
+Kids Artist Studio is a premium educational drawing application for children.
+
+Primary Goals:
+
+- Safe and kid-friendly experience
+- Offline-first architecture
+- Premium UI/UX
+- Fast performance
+- Material 3 compliant
+- Multi-language support
+- Scalable architecture
+- Clean codebase
+
+Target Audience:
+
+- Children (3–12 years)
+- Parents
+- Schools
+
+---
+
+# CRITICAL INSTRUCTIONS
+
+Architecture is already approved.
+
+DO NOT:
+
+- Change folder structure
+- Change architecture
+- Change Riverpod
+- Change GoRouter
+- Change Hive
+- Change Aurora Design System
+- Rename modules
+- Introduce Bloc
+- Introduce GetX
+- Introduce Provider package
+- Introduce Redux
+
+Only continue implementation using the existing architecture.
+
+---
+
+# Technology Stack
+
+Framework:
+- Flutter
+
+Language:
+- Dart
+
+State Management:
+- Riverpod
+
+Routing:
+- GoRouter
+
+Local Storage:
+- Hive
+
+Localization:
+- Easy Localization
+
+Dependency Injection:
+- Riverpod Providers
+
+Testing:
+- Flutter Test
+- Integration Test
+
+---
+
+# Architecture Status
+
+Completed Modules:
+
+✅ ETS-01 Foundation Platform
+
+✅ ETS-02 Aurora Design System
+
+Contains:
+
+- Design Tokens
+- Colors
+- Typography
+- Radius
+- Elevation
+- Shadows
+- Gradients
+- ThemeData
+- Light Theme
+- Dark Theme
+
+✅ ETS-03 Aurora Component Library
+
+Contains:
+
+- Buttons
+- Cards
+- Chips
+- Badges
+- Dialogs
+- Inputs
+- Empty States
+- Avatars
+- Images
+- Navigation Components
+- Feedback Components
+
+✅ ETS-04 App Shell & Navigation
+
+Contains:
+
+- AppShell
+- Bottom Navigation
+- Riverpod Navigation Controller
+- IndexedStack
+- GoRouter Integration
+- Placeholder Pages
+
+Pages:
+
+- Studio
+- Draw
+- Learn
+- Gallery
+- Settings
+
+---
+
+# Folder Structure
+
+Architecture is frozen.
+
+lib/
+
+app/
+core/
+kds/
+shared/
+features/
+
+Do not reorganize.
+
+---
+
+# Design System
+
+Name:
+
+Aurora Design System
+
+Rule:
+
+Every UI component must consume design tokens.
+
+Never hardcode:
+
+- Colors
+- Radius
+- Font Sizes
+- Elevation
+- Spacing
+
+Always use Aurora tokens.
+
+---
+
+# Current Navigation Structure
+
+Bottom Tabs:
+
+1. Studio
+2. Draw
+3. Learn
+4. Gallery
+5. Settings
+
+Navigation controlled by:
+
+navigationControllerProvider
+
+AppShell hosts all tabs.
+
+Do not convert tabs into separate routes.
+
+---
+
+# Upcoming Architecture Modules
+
+Continue from here.
+
+Next Modules:
+
+ETS-05 State Management Architecture
+
+ETS-06 Storage Architecture
+
+ETS-07 Localization Architecture
+
+ETS-08 Service Layer
+
+ETS-09 Dependency Injection
+
+ETS-10 Error Handling
+
+ETS-11 Analytics Abstraction
+
+ETS-12 Testing Infrastructure
+
+After ETS-12:
+
+Begin feature implementation.
+
+---
+
+# Feature Modules
+
+features/
+
+studio/
+draw/
+learn/
+gallery/
+settings/
+
+Each feature must follow:
+
+presentation/
+application/
+domain/
+data/
+
+architecture.
+
+---
+
+# UI Philosophy
+
+Premium
+Minimal
+Modern
+Kid-Friendly
+
+Use:
+
+- Aurora Components
+- Aurora Tokens
+- Material 3
+
+Avoid:
+
+- Cluttered UI
+- Excessive animations
+- Hardcoded styles
+
+---
+
+# Performance Requirements
+
+Target:
+
+- 60 FPS
+- Fast startup
+- Offline-first
+
+Avoid unnecessary rebuilds.
+
+Use Riverpod best practices.
+
+---
+
+# Coding Standards
+
+- Null Safety
+- Clean Architecture
+- SOLID Principles
+- Reusable Widgets
+- Small Files
+- Strong Typing
+
+No quick hacks.
+
+No temporary code.
+
+---
+
+# Future Agent Instructions
+
+Before creating any file:
+
+1. Read existing architecture.
+2. Respect current folder structure.
+3. Reuse Aurora Design System.
+4. Reuse existing components.
+5. Continue from current ETS stage.
+6. Do not redesign completed modules.
+
+Current approved stage:
+
+ETS-04 Completed
+
+Next stage:
+
+ETS-05 State Management Architecture
