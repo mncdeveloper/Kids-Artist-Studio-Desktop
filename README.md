@@ -7,6 +7,8 @@ A Creative Learning Platform for children, built with Flutter.
 still "Coming Soon" placeholders by design; no feature UI or business
 logic exists yet.
 
+**Google Play (Kids Artist Studio):**
+[View the Android app on Google Play](https://play.google.com/store/apps/details?id=com.mncdev.kidsartiststudio)
 ---
 
 ## Architecture
